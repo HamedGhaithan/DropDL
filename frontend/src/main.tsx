@@ -26,6 +26,8 @@ import './connect.css'
 import './studio3.css'
 import './studio3b.css'
 import './brand.css'
+import './live-preview.css'
+import './send-phone.css'
 import { startDesktopBackend } from './desktop'
 
 window.addEventListener('error',event=>reportDiagnostic('ui-error',event.error?.stack||event.message))
