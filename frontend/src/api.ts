@@ -20,7 +20,8 @@ export type OutputOptions = {
 }
 export type Health = {revision?:number;disk_free?:number|null;engine_version?:string|null;max_parallel?:number;queue_checkpoint_ok?:boolean;recovered_count?:number;restored_from_backup?:boolean;ok: boolean; version?:string; ffmpeg: boolean; ffprobe: boolean; max_concurrent_downloads: number}
 const isTauri = '__TAURI_INTERNALS__' in window
-export const API_BASE = import.meta.env.VITE_API_BASE || (isTauri ? 'http://127.0.0.1:17321' : '')
+// The page is always served by its own engine, so the API is the same address (whatever port the engine uses).
+export const API_BASE = import.meta.env.VITE_API_BASE || (isTauri && !location.protocol.startsWith('http') ? 'http://127.0.0.1:17321' : '')
 export async function request<T>(path: string, data?: unknown, timeout=0): Promise<T> {
   const controller=new AbortController()
   const timer=timeout?setTimeout(()=>controller.abort(),timeout):undefined
@@ -29,7 +30,9 @@ export async function request<T>(path: string, data?: unknown, timeout=0): Promi
     response = await fetch(API_BASE + path, {...(data === undefined ? {} : {
       method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)
     }),signal:controller.signal})
-    const body = await response.json()
+    const text = await response.text()
+    let body: any = {}
+    try {body = text ? JSON.parse(text) : {}} catch {if(response.ok)throw new Error('The engine sent an unreadable reply.')}
     if (!response.ok) {
       const detail = typeof body.detail === 'string' ? body.detail : Array.isArray(body.detail) ? body.detail.map((x: {msg:string}) => x.msg).join('; ') : `Request failed (${response.status})`
       throw new Error(detail)

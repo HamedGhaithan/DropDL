@@ -1,40 +1,39 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "DropDL Studio",
-  "version": "0.8.4",
-  "identifier": "com.dropdl.app",
+  "version": "3.0.0",
+  "identifier": "org.dropdl.studio",
   "build": {
-    "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [
-      {
-        "title": "DropDL Studio",
-        "width": 1180,
-        "height": 840,
-        "minWidth": 800,
-        "minHeight": 650,
-        "resizable": true,
-        "fullscreen": false,
-        "center": true
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": null
     }
   },
   "bundle": {
     "active": true,
-    "targets": "all",
-    "externalBin": [
-      "binaries/dropdl-backend"
+    "targets": [
+      "nsis"
     ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "tools/*": "tools/"
+    },
+    "publisher": "DropDL",
+    "copyright": "MIT licensed. Bundles yt-dlp (Unlicense), FFmpeg (GPL) and Deno (MIT).",
+    "shortDescription": "Download, convert and edit video and audio",
     "windows": {
-      "wix": null,
-      "nsis": null
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "displayLanguageSelector": false,
+        "installerHooks": "windows/hooks.nsh"
+      }
     }
   }
 }
